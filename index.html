@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Spec</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffe6e6; /* Warna pink pastel */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            text-align: center;
+            /* Mencegah zoom saat double tap di HP */
+            touch-action: manipulation; 
+        }
+        h1 {
+            color: #d63333;
+            margin-bottom: 30px;
+            z-index: 10;
+            padding: 0 20px;
+            font-size: 26px;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+        .buttons {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px; /* Lebih bulat */
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        #btnYes {
+            background: linear-gradient(45deg, #ff4d4d, #ff1a1a);
+            color: white;
+        }
+        #btnYes:active {
+            transform: scale(0.95);
+        }
+        #btnNo {
+            background-color: #ffffff;
+            color: #666;
+            border: 2px solid #f2f2f2;
+        }
+        
+        /* --- STYLE BARU: EFEK BUNGA MEKAR --- */
+        .bloom {
+            position: absolute;
+            pointer-events: none; /* Biar tembus klik */
+            z-index: 5;
+            /* Animasi mekar dan hilang selama 1.5 detik */
+            animation: blooming 1.5s ease-out forwards;
+        }
+        @keyframes blooming {
+            0% {
+                transform: scale(0) rotate(-45deg); /* Mulai dari 0 dan miring */
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.5) rotate(10deg); /* Membesar "pop" */
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.2) rotate(0deg); /* Sedikit mengecil dan hilang */
+                opacity: 0;
+            }
+        }
+
+        /* Style untuk bunga background jatuh */
+        .falling-flower {
+            position: absolute;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.7;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+
+        #message {
+            display: none;
+            font-size: 24px;
+            color: #d63333;
+            font-weight: bold;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(255, 77, 77, 0.3);
+            width: 80%;
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="question">Hai manis! <br>Halooo Cantik </h1>
+
+    <div class="buttons" id="btnContainer">
+        <button id="btnYes" onclick="accept()">Mauuu banget! 😍</button>
+        <button id="btnNo" ontouchstart="dodgeMB()" onmouseover="dodgePC()">Nggak dulu</button>
+    </div>
+
+    <div id="message">
+        Yeayyy! 🥳<br>
+        Happy Valentine's Day Sayang! <br>
+        💖🌸🌷💐<br>
+        <span style="font-size: 16px; font-weight: normal; display: block; margin-top: 20px;">(Coba tap layarnya lagi deh buat liat bunganya mekar!)</span>
+    </div>
+
+    <script>
+        const btnNo = document.getElementById('btnNo');
+
+        // Fungsi menghindar untuk HP (touch) dan PC (mouse)
+        function moveButton() {
+            btnNo.style.position = 'absolute';
+            // Batasi area agar tombol tidak terlalu ke pinggir layar HP
+            const maxX = window.innerWidth - btnNo.clientWidth - 20;
+            const maxY = window.innerHeight - btnNo.clientHeight - 20;
+            const x = Math.random() * maxX + 10; 
+            const y = Math.random() * maxY + 10;
+            btnNo.style.left = x + 'px';
+            btnNo.style.top = y + 'px';
+        }
+        function dodgePC() { moveButton(); }
+        function dodgeMB() { moveButton(); }
+
+        // Fitur diterima (Yes)
+        function accept() {
+            document.getElementById('question').style.display = 'none';
+            document.getElementById('btnContainer').style.display = 'none';
+            document.getElementById('message').style.display = 'block';
+            
+            // Ledakan bunga background lebih banyak saat diterima
+            for(let i = 0; i < 80; i++) {
+                setTimeout(createFallingFlower, i * 30);
+            }
+        }
+
+        // Bunga background jatuh
+        function createFallingFlower() {
+            const flower = document.createElement('div');
+            const flowers = ['🌸', '🌷', '🌹', '☘️', '🍂'];
+            flower.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+            flower.classList.add('falling-flower');
+            flower.style.left = Math.random() * 100 + 'vw';
+            flower.style.top = '-50px';
+            flower.style.fontSize = (Math.random() * 15 + 10) + 'px'; // Ukuran lebih kecil untuk background
+            flower.style.animationDuration = (Math.random() * 4 + 3) + 's';
+            document.body.appendChild(flower);
+            setTimeout(() => flower.remove(), 7000);
+        }
+        setInterval(createFallingFlower, 500);
+
+        // --- FITUR BARU: INTERAKSI KLIK BUNGA MEKAR ---
+        document.body.addEventListener('click', function(e) {
+            // Jangan mekar kalau yang diklik adalah tombol
+            if(e.target.tagName === 'BUTTON') return;
+
+            const bloom = document.createElement('div');
+            // Pilihan bunga yang lebih cantik untuk efek mekar
+            const bloomFlowers = ['🌻', '🌹', '🌺', '💐', '🏵️', '🌸'];
+            bloom.innerText = bloomFlowers[Math.floor(Math.random() * bloomFlowers.length)];
+            bloom.classList.add('bloom');
+
+            // Set posisi di tengah titik sentuh/klik
+            // Kita kurangi setengah ukuran font (kira2 25px) agar tepat di tengah kursor
+            bloom.style.left = (e.clientX - 25) + 'px';
+            bloom.style.top = (e.clientY - 25) + 'px';
+            
+            // Variasi ukuran bunga mekar
+            const size = Math.random() * 40 + 30; // Antara 30px sampai 70px
+            bloom.style.fontSize = size + 'px';
+
+            document.body.appendChild(bloom);
+
+            // Hapus elemen setelah animasi selesai (1.5 detik)
+            setTimeout(() => bloom.remove(), 1500);
+        });
+    </script>
+</body>
+</html>
